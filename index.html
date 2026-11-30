@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#9a3412" />
+  <meta name="description" content="Find at BHU - Campus Lost & Found Portal for Banaras Hindu University" />
+  <title>Find at BHU | Campus Lost & Found</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script>
+    // Dynamic PWA Manifest so Android Chrome allows "Install App" from a single HTML file
+    const manifest = {
+      name: "Find at BHU",
+      short_name: "Find@BHU",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#fff7ed",
+      theme_color: "#9a3412",
+      icons: [{
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%239a3412'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EB%3C/text%3E%3C/svg%3E",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestURL = URL.createObjectURL(manifestBlob);
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = manifestURL;
+    document.head.appendChild(link);
+  </script>
+</head>
+<body class="bg-stone-50 text-stone-900 pb-24">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-orange-800 via-amber-800 to-orange-900 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-400 text-orange-950 font-extrabold flex items-center justify-center text-lg shadow-inner">
+          B
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg leading-tight tracking-tight">Find at BHU</h1>
+          <p class="text-[11px] text-amber-200 font-medium">Banaras Hindu University • Lost & Found</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="installBtn" class="hidden bg-amber-400 text-orange-950 text-xs font-bold px-3 py-1.5 rounded-full shadow hover:bg-amber-300 transition">
+          + Install App
+        </button>
+        <div id="authArea">
+          <button onclick="loginWithGoogle()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3.5 py-2 rounded-full border border-white/25 transition">
+            Sign In
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lost / Found Tabs -->
+    <div class="max-w-3xl mx-auto px-4 pb-2.5">
+      <div class="grid grid-cols-3 bg-black/25 p-1 rounded-xl text-xs font-bold">
+        <button onclick="setTab('all')" id="tab-all" class="py-2 rounded-lg bg-white text-orange-900 shadow transition">All Items</button>
+        <button onclick="setTab('lost')" id="tab-lost" class="py-2 rounded-lg text-amber-100 hover:text-white transition">Lost 🔍</button>
+        <button onclick="setTab('found')" id="tab-found" class="py-2 rounded-lg text-amber-100 hover:text-white transition">Found ✨</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search & Campus Filters -->
+  <section class="max-w-3xl mx-auto px-4 pt-3 space-y-2.5">
+    <div class="flex gap-2">
+      <input id="searchInput" type="text" oninput="renderItems()" placeholder="Search ID card, keys, calculator, earbuds, bag..."
+        class="w-full bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-700" />
+      <select id="locationFilter" onchange="renderItems()"
+        class="bg-white border border-stone-200 rounded-xl px-2.5 py-2.5 text-xs font-semibold text-stone-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-700 max-w-[145px]">
+        <option value="all">All BHU Spots</option>
+        <option value="Central Library">Central Library</option>
+        <option value="Institute of Science">Institute of Science</option>
+        <option value="Arts / Social Sciences">Arts / Social Sci.</option>
+        <option value="IIT (BHU) Area">IIT (BHU) Area</option>
+        <option value="Vishwanath Temple (VT)">Vishwanath Temple (VT)</option>
+        <option value="Lanka Gate">Lanka Gate</option>
+        <option value="Nariya Gate">Nariya Gate</option>
+        <option value="Hyderabad Gate">Hyderabad Gate</option>
+        <option value="Madhuban">Madhuban</option>
+        <option value="Hostels">Hostels</option>
+        <option value="Other Campus Area">Other Campus Area</option>
+      </select>
+    </div>
+    <!-- Category Pills -->
+    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="categoryPills">
+      <button onclick="setCategory('all')" data-cat="all" class="cat-pill bg-orange-800 text-white px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">All</button>
+      <button onclick="setCategory('ID / Documents')" data-cat="ID / Documents" class="cat-pill bg-white border border-stone-200 text-stone-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">🪪 ID / Docs</button>
+      <button onclick="setCategory('Electronics')" data-cat="Electronics" class="cat-pill bg-white border border-stone-200 text-stone-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">🎧 Electronics</button>
+      <button onclick="setCategory('Keys / Wallet')" data-cat="Keys / Wallet" class="cat-pill bg-white border border-stone-200 text-stone-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">🔑 Keys / Wallet</button>
+      <button onclick="setCategory('Books / Notes')" data-cat="Books / Notes" class="cat-pill bg-white border border-stone-200 text-stone-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">📘 Books / Notes</button>
+      <button onclick="setCategory('Bag / Bottle / Other')" data-cat="Bag / Bottle / Other" class="cat-pill bg-white border border-stone-200 text-stone-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap">🎒 Bag / Other</button>
+    </div>
+  </section>
+
+  <!-- Feed Container -->
+  <main class="max-w-3xl mx-auto px-4 pt-3">
+    <div id="statusBanner" class="hidden mb-3 p-3 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-medium"></div>
+    <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div class="col-span-full text-center py-12 text-stone-400 text-sm">Loading BHU campus reports...</div>
+    </div>
+  </main>
+
+  <!-- Floating Report Button -->
+  <div class="fixed bottom-5 inset-x-0 flex justify-center z-30 pointer-events-none">
+    <button onclick="openPostModal()"
+      class="pointer-events-auto bg-orange-800 hover:bg-orange-900 active:scale-95 text-white font-bold text-sm px-6 py-3.5 rounded-full shadow-xl flex items-center gap-2 border-2 border-amber-300/60 transition">
+      <span class="text-lg leading-none">+</span> Report Lost / Found Item
+    </button>
+  </div>
+
+  <!-- Create Post Modal -->
+  <div id="postModal" class="fixed inset-0 bg-black/60 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+        <h2 class="font-extrabold text-lg text-stone-900">Report an Item at BHU</h2>
+        <button onclick="closePostModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-bold">✕</button>
+      </div>
+
+      <form id="postForm" onsubmit="submitPost(event)" class="space-y-3.5 mt-4">
+        <!-- Lost or Found Switch -->
+        <div class="grid grid-cols-2 gap-2">
+          <label class="cursor-pointer">
+            <input type="radio" name="type" value="lost" checked class="peer sr-only" onchange="toggleFormHints()" />
+            <div class="text-center py-2.5 rounded-xl border-2 border-stone-200 peer-checked:border-rose-600 peer-checked:bg-rose-50 peer-checked:text-rose-800 font-bold text-sm">
+              🔍 I Lost Something
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="type" value="found" class="peer sr-only" onchange="toggleFormHints()" />
+            <div class="text-center py-2.5 rounded-xl border-2 border-stone-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 peer-checked:text-emerald-800 font-bold text-sm">
+              ✨ I Found Something
+            </div>
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1">Item Name *</label>
+          <input id="itemTitle" required type="text" placeholder="e.g., BHU Student ID Card / Casio Calculator / Boat Earbuds"
+            class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-700 focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Category *</label>
+            <select id="itemCategory" class="w-full border border-stone-300 rounded-xl px-2.5 py-2.5 text-sm bg-white">
+              <option value="ID / Documents">ID / Documents</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Keys / Wallet">Keys / Wallet</option>
+              <option value="Books / Notes">Books / Notes</option>
+              <option value="Bag / Bottle / Other">Bag / Bottle / Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">BHU Location *</label>
+            <select id="itemLocation" class="w-full border border-stone-300 rounded-xl px-2.5 py-2.5 text-sm bg-white">
+              <option value="Central Library">Central Library</option>
+              <option value="Institute of Science">Institute of Science</option>
+              <option value="Arts / Social Sciences">Arts / Social Sciences</option>
+              <option value="IIT (BHU) Area">IIT (BHU) Area</option>
+              <option value="Vishwanath Temple (VT)">Vishwanath Temple (VT)</option>
+              <option value="Lanka Gate">Lanka Gate</option>
+              <option value="Nariya Gate">Nariya Gate</option>
+              <option value="Hyderabad Gate">Hyderabad Gate</option>
+              <option value="Madhuban">Madhuban</option>
+              <option value="Hostels">Hostels</option>
+              <option value="Other Campus Area">Other Campus Area</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1">Exact Spot & Description *</label>
+          <textarea id="itemDesc" required rows="2" placeholder="e.g., Left on 2nd floor reading table near window around 3 PM..."
+            class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-orange-700 focus:outline-none"></textarea>
+        </div>
+
+        <!-- Photo Upload -->
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1">Photo / Reference Image (Optional)</label>
+          <input id="itemImage" type="file" accept="image/*" onchange="previewImage(event)"
+            class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-orange-50 file:text-orange-800 hover:file:bg-orange-100" />
+          <img id="imagePreview" class="hidden mt-2 h-32 w-full object-cover rounded-xl border border-stone-200" />
+        </div>
+
+        <!-- Verification Question (for Found items) -->
+        <div id="verifyBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <label class="block text-xs font-bold text-emerald-900 mb-1">Ownership Verification Question (Recommended)</label>
+          <input id="verifyQuestion" type="text" placeholder="e.g., What is written on the back / wallpaper / inside?"
+            class="w-full bg-white border border-emerald-300 rounded-lg px-3 py-2 text-xs focus:outline-none" />
+          <p class="text-[11px] text-emerald-700 mt-1">Helps ensure only the real owner claims the item.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1">Your WhatsApp / Phone or Hostel/Dept Contact *</label>
+          <input id="itemContact" required type="text" placeholder="e.g., +91 98XXXXXXXX or Physics Dept Room 12"
+            class="w-full border border-stone-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-orange-700 focus:outline-none" />
+        </div>
+
+        <button id="submitBtn" type="submit"
+          class="w-full bg-orange-800 hover:bg-orange-900 text-white font-bold py-3 rounded-xl shadow-md transition">
+          Publish to BHU Feed
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contact / Claim Modal -->
+  <div id="claimModal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="claimModalTitle" class="font-extrabold text-base text-stone-900">Contact Poster</h3>
+        <button onclick="closeClaimModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 font-bold">✕</button>
+      </div>
+      <div id="claimModalBody" class="text-sm text-stone-700 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYe9z7teFmkFRQF2seKm5k_o5dUTo727E",
+      authDomain: "find-at-bhu-f12bb.firebaseapp.com",
+      projectId: "find-at-bhu-f12bb",
+      storageBucket: "find-at-bhu-f12bb.firebasestorage.app",
+      messagingSenderId: "321287885227",
+      appId: "1:321287885227:web:470f2da71dd0a1d75fc2ee",
+      measurementId: "G-HSY8JKZ44Q"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let allItems = [];
+    let currentTab = 'all';
+    let currentCategory = 'all';
+    let compressedImageBase64 = "";
+
+    // Auth State Listener
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const authArea = document.getElementById('authArea');
+      if (user) {
+        authArea.innerHTML = `
+          <button onclick="logoutUser()" title="Tap to sign out" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-full border border-white/25 text-xs font-semibold">
+            <img src="${user.photoURL || ''}" class="w-5 h-5 rounded-full bg-amber-300" onerror="this.style.display='none'" />
+            <span class="max-w-[75px] truncate">${user.displayName?.split(' ')[0] || 'Student'}</span>
+          </button>
+        `;
+      } else {
+        authArea.innerHTML = `
+          <button onclick="loginWithGoogle()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3.5 py-2 rounded-full border border-white/25 transition">
+            Sign In
+          </button>
+        `;
+      }
+      renderItems();
+    });
+
+    window.loginWithGoogle = async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        alert("Sign-in note: Make sure your live website domain is added in Firebase Console → Authentication → Settings → Authorized domains.\n\nError: " + err.message);
+      }
+    };
+
+    window.logoutUser = () => signOut(auth);
+
+    // Real-time Firestore Listener
+    const itemsQuery = query(collection(db, "bhu_items"), orderBy("createdAt", "desc"));
+    onSnapshot(itemsQuery, (snapshot) => {
+      allItems = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById('statusBanner').classList.add('hidden');
+      renderItems();
+    }, (error) => {
+      const banner = document.getElementById('statusBanner');
+      banner.classList.remove('hidden');
+      banner.textContent = "Database connection notice: " + error.message;
+    });
+    // Compress Image in Browser (keeps Firestore free & fast)
+    window.previewImage = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 720;
+          const scale = Math.min(1, MAX_WIDTH / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          compressedImageBase64 = canvas.toDataURL('image/jpeg', 0.65);
+          const preview = document.getElementById('imagePreview');
+          preview.src = compressedImageBase64;
+          preview.classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Submit New Item
+    window.submitPost = async (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        alert("Please sign in with Google first so students know reports are verified.");
+        await window.loginWithGoogle();
+        if (!currentUser) return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+
+      try {
+        const type = document.querySelector('input[name="type"]:checked').value;
+        await addDoc(collection(db, "bhu_items"), {
+          type,
+          title: document.getElementById('itemTitle').value.trim(),
+          category: document.getElementById('itemCategory').value,
+          location: document.getElementById('itemLocation').value,
+          description: document.getElementById('itemDesc').value.trim(),
+          verifyQuestion: type === 'found' ? document.getElementById('verifyQuestion').value.trim() : "",
+          contact: document.getElementById('itemContact').value.trim(),
+          image: compressedImageBase64,
+          status: 'open',
+          userId: currentUser.uid,
+          userName: currentUser.displayName || "BHU Student",
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById('postForm').reset();
+        document.getElementById('imagePreview').classList.add('hidden');
+        compressedImageBase64 = "";
+        closePostModal();
+      } catch (err) {
+        alert("Could not post item: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish to BHU Feed";
+      }
+    };
+
+    // Mark Returned / Delete
+    window.markReturned = async (id) => {
+      await updateDoc(doc(db, "bhu_items", id), { status: 'returned' });
+    };
+
+    window.deleteItem = async (id) => {
+      if (confirm("Remove this post permanently?")) {
+        await deleteDoc(doc(db, "bhu_items", id));
+      }
+    };
+
+    // Filtering & Rendering
+    window.setTab = (tab) => {
+      currentTab = tab;
+      ['all', 'lost', 'found'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (t === tab) {
+          el.className = "py-2 rounded-lg bg-white text-orange-900 shadow transition";
+        } else {
+          el.className = "py-2 rounded-lg text-amber-100 hover:text-white transition";
+        }
+      });
+      renderItems();
+    };
+
+    window.setCategory = (cat) => {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = "cat-pill bg-orange-800 text-white px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap";
+        } else {
+          btn.className = "cat-pill bg-white border border-stone-200 text-stone-700 px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap";
+        }
+      });
+      renderItems();
+    };
+
+    window.renderItems = () => {
+      const grid = document.getElementById('itemsGrid');
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const loc = document.getElementById('locationFilter').value;
+
+      const filtered = allItems.filter(item => {
+        if (currentTab !== 'all' && item.type !== currentTab) return false;
+        if (currentCategory !== 'all' && item.category !== currentCategory) return false;
+        if (loc !== 'all' && item.location !== loc) return false;
+        if (search && !(`${item.title} ${item.description} ${item.location}`.toLowerCase().includes(search))) return false;
+        return true;
+        });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white border border-stone-200 rounded-2xl p-8 text-center">
+            <p class="font-bold text-stone-700">No items match this filter yet</p>
+            <p class="text-xs text-stone-500 mt-1">Tap "+ Report Lost / Found Item" below to post the first one.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isLost = item.type === 'lost';
+        const isReturned = item.status === 'returned';
+        const isOwner = currentUser && currentUser.uid === item.userId;
+        const dateStr = item.createdAt?.toDate ? item.createdAt.toDate().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : 'Just now';
+
+        return `
+          <article class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden flex flex-col justify-between ${isReturned ? 'opacity-75' : ''}">
+            <div>
+              ${item.image ? `<img src="${item.image}" alt="${escapeHtml(item.title)}" class="w-full h-44 object-cover bg-stone-100" />` : ''}
+              <div class="p-4">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full ${isReturned ? 'bg-stone-200 text-stone-700' : isLost ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                    ${isReturned ? '✓ Returned' : isLost ? 'Lost' : 'Found'}
+                  </span>
+                  <span class="text-[11px] font-medium text-stone-400">${dateStr}</span>
+                </div>
+
+                <h3 class="font-bold text-base text-stone-900 leading-snug">${escapeHtml(item.title)}</h3>
+                <p class="text-xs font-semibold text-orange-800 mt-1">📍 ${escapeHtml(item.location)} • ${escapeHtml(item.category)}</p>
+                <p class="text-xs text-stone-600 mt-2 leading-relaxed">${escapeHtml(item.description)}</p>
+              </div>
+            </div>
+
+            <div class="px-4 pb-4 pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-stone-500 truncate">By ${escapeHtml(item.userName)}</span>
+              <div class="flex items-center gap-1.5">
+                ${isOwner && !isReturned ? `<button onclick="markReturned('${item.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Mark Returned</button>` : ''}
+                ${isOwner ? `<button onclick="deleteItem('${item.id}')" class="text-[11px] font-bold px-2 py-1.5 rounded-lg bg-stone-100 text-stone-600">🗑</button>` : ''}
+                ${!isReturned ? `<button onclick="openClaimModal('${item.id}')" class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-orange-800 text-white hover:bg-orange-900">
+                  ${isLost ? 'I Found This' : 'Claim Item'}
+                </button>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    };
+
+    // Modal Controls
+    window.openPostModal = () => {
+      if (!currentUser) {
+        loginWithGoogle();
+      }
+      document.getElementById('postModal').classList.remove('hidden');
+      document.getElementById('postModal').classList.add('flex');
+    };
+
+    window.closePostModal = () => {
+      document.getElementById('postModal').classList.add('hidden');
+      document.getElementById('postModal').classList.remove('flex');
+    };
+
+    window.toggleFormHints = () => {
+      const type = document.querySelector('input[name="type"]:checked').value;
+      document.getElementById('verifyBox').classList.toggle('hidden', type !== 'found');
+    };
+
+    window.openClaimModal = (id) => {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('claimModalTitle').textContent = item.type === 'lost' ? 'Help Return This Item' : 'Verify & Claim Item';
+      const body = document.getElementById('claimModalBody');
+
+      if (item.verifyQuestion) {
+        body.innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <p class="text-xs font-bold text-amber-900">Finder's Security Check:</p>
+            <p class="text-xs text-amber-800 mt-1">"${escapeHtml(item.verifyQuestion)}"</p>
+          </div>
+          <p class="text-xs text-stone-600">Message the finder below with your answer to confirm ownership and arrange a safe campus handover (e.g., Central Library desk or Proctor Office).</p>
+          <div class="bg-stone-100 p-3 rounded-xl font-bold text-stone-900 text-center select-all">
+            ${escapeHtml(item.contact)}
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <p class="text-xs text-stone-600">Reach out directly to coordinate a safe pickup in a public BHU area:</p>
+          <div class="bg-stone-100 p-3 rounded-xl font-bold text-stone-900 text-center select-all">
+            ${escapeHtml(item.contact)}
+          </div>
+        `;
+      }
+
+      document.getElementById('claimModal').classList.remove('hidden');
+      document.getElementById('claimModal').classList.add('flex');
+    };
+
+    window.closeClaimModal = () => {
+      document.getElementById('claimModal').classList.add('hidden');
+      document.getElementById('claimModal').classList.remove('flex');
+    };
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // PWA Install Prompt
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').classList.remove('hidden');
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtn').classList.add('hidden');
+    });
+  </script>
+</body>
+</html>
