@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101b35" />
+  <meta name="description" content="Lost@BHU — the campus-wide lost and found community for Banaras Hindu University." />
+  <title>Lost@BHU | Find what matters</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:light}
+    body{font-family:'DM Sans',sans-serif;background:#f5f7fb;color:#17233d}
+    h1,h2,h3,.brand{font-family:'Manrope',sans-serif}
+    .glass{background:rgba(255,255,255,.88);backdrop-filter:blur(14px)}
+    .shadow-soft{box-shadow:0 14px 40px rgba(18,34,64,.08)}
+    .modal{background:rgba(8,16,32,.62);backdrop-filter:blur(5px)}
+    .pill-active{background:#17294c!important;color:#fff!important;border-color:#17294c!important}
+    .safe-wrap{overflow-wrap:anywhere}
+    button:disabled{opacity:.55;cursor:not-allowed}
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+  <header class="sticky top-0 z-30 bg-[#101b35] text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="#" class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-[#d9e7ff] text-[#142344] grid place-items-center font-extrabold text-xl">L</div>
+        <div class="min-w-0">
+          <div class="brand text-lg font-extrabold tracking-tight">Lost<span class="text-[#9fc2ff]">@</span>BHU</div>
+          <div class="text-[11px] text-blue-100/75">Banaras Hindu University · Campus community</div>
+        </div>
+      </a>
+      <div id="authArea" class="shrink-0">
+        <button onclick="login()" class="rounded-full bg-white text-[#142344] px-4 py-2 text-xs font-bold">Sign in</button>
+      </div>
+    </div>
+    <div class="max-w-6xl mx-auto px-4 pb-3">
+      <div class="grid grid-cols-3 rounded-xl bg-white/10 p-1 text-sm font-bold">
+        <button id="tab-all" onclick="setTab('all')" class="rounded-lg py-2 bg-white text-[#142344]">Everything</button>
+        <button id="tab-lost" onclick="setTab('lost')" class="rounded-lg py-2 text-blue-100">Lost</button>
+        <button id="tab-found" onclick="setTab('found')" class="rounded-lg py-2 text-blue-100">Found</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4">
+    <section class="pt-8 pb-5">
+      <div class="rounded-[28px] bg-gradient-to-br from-[#142344] via-[#1b3764] to-[#31588c] text-white p-6 sm:p-9 shadow-soft overflow-hidden relative">
+        <div class="absolute -right-10 -top-16 w-56 h-56 rounded-full border-[28px] border-white/5"></div>
+        <div class="absolute right-16 -bottom-24 w-52 h-52 rounded-full bg-white/5"></div>
+        <div class="relative max-w-2xl">
+          <p class="text-xs uppercase tracking-[.22em] text-blue-200 font-bold">Lost something on campus?</p>
+          <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight mt-3">A little help can<br class="hidden sm:block"> bring it back.</h1>
+          <p class="text-sm sm:text-base text-blue-100/85 mt-4 max-w-xl">A shared place for the BHU community to report lost belongings, share found items and reconnect people with what matters.</p>
+          <button onclick="openPost()" class="mt-6 rounded-xl bg-white text-[#142344] px-5 py-3 text-sm font-extrabold shadow-lg">＋ Create a report</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-3 gap-3 mb-5">
+      <div class="rounded-2xl bg-white p-3 sm:p-4 shadow-soft"><div class="text-[11px] text-slate-500 font-semibold">Open reports</div><div id="count-open" class="text-2xl font-extrabold mt-1">—</div></div>
+      <div class="rounded-2xl bg-white p-3 sm:p-4 shadow-soft"><div class="text-[11px] text-slate-500 font-semibold">Lost items</div><div id="count-lost" class="text-2xl font-extrabold mt-1">—</div></div>
+      <div class="rounded-2xl bg-white p-3 sm:p-4 shadow-soft"><div class="text-[11px] text-slate-500 font-semibold">Found items</div><div id="count-found" class="text-2xl font-extrabold mt-1">—</div></div>
+    </section>
+
+    <section class="bg-white rounded-2xl p-3 sm:p-4 shadow-soft mb-5">
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="search" oninput="render()" placeholder="Search items, details or campus locations…" class="min-w-0 flex-1 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500">
+        <select id="location" onchange="render()" class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-3 text-sm text-slate-700">
+          <option value="all">All campus locations</option>
+          <option>Central Library</option><option>Institute of Science</option><option>Arts / Social Sciences</option><option>IIT (BHU) Area</option><option>Vishwanath Temple (VT)</option><option>Lanka Gate</option><option>Nariya Gate</option><option>Hyderabad Gate</option><option>Madhuban</option><option>Hostels</option><option>Other Campus Area</option>
+        </select>
+      </div>
+      <div id="categories" class="flex gap-2 overflow-x-auto mt-3 pb-1">
+        <button data-cat="all" onclick="setCategory('all')" class="cat rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap pill-active">All categories</button>
+        <button data-cat="ID / Documents" onclick="setCategory('ID / Documents')" class="cat rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap">ID / documents</button>
+        <button data-cat="Electronics" onclick="setCategory('Electronics')" class="cat rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap">Electronics</button>
+        <button data-cat="Keys / Wallet" onclick="setCategory('Keys / Wallet')" class="cat rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap">Keys / wallet</button>
+        <button data-cat="Books / Notes" onclick="setCategory('Books / Notes')" class="cat rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap">Books / notes</button>
+        <button data-cat="Bag / Bottle / Other" onclick="setCategory('Bag / Bottle / Other')" class="cat rounded-full border px-3 py-1.5 text-xs font-bold whitespace-nowrap">Bags / other</button>
+      </div>
+    </section>
+
+    <div class="flex items-center justify-between mb-3">
+      <div><h2 class="font-extrabold text-xl">Campus reports</h2><p class="text-xs text-slate-500 mt-1">Browse public reports from the BHU community</p></div>
+      <span id="resultCount" class="text-xs text-slate-500"></span>
+    </div>
+    <div id="notice" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 mb-3"></div>
+    <div id="items" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="col-span-full text-center py-12 text-slate-400">Connecting to the campus board…</div>
+    </div>
+    <section id="myClaimsSection" class="hidden mt-9">
+      <h2 class="font-extrabold text-xl mb-3">Requests on your reports</h2>
+      <div id="myClaims" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <button onclick="openPost()" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-20 rounded-full bg-[#17294c] text-white px-6 py-4 font-extrabold text-sm shadow-xl border border-white/20 whitespace-nowrap">＋ Report lost or found</button>
+
+  <!-- Report modal -->
+  <div id="postModal" class="modal fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-xl max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 sm:p-6">
+      <div class="flex justify-between items-center mb-4"><div><h2 class="font-extrabold text-xl">Create a report</h2><p class="text-xs text-slate-500 mt-1">Please avoid posting private ID numbers or sensitive details.</p></div><button onclick="closeModal('postModal')" class="w-9 h-9 rounded-full bg-slate-100">✕</button></div>
+      <form id="postForm" onsubmit="submitReport(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <label class="cursor-pointer"><input type="radio" name="type" value="lost" checked class="peer sr-only"><span class="block text-center rounded-xl border-2 p-3 text-sm font-bold peer-checked:border-rose-500 peer-checked:bg-rose-50">I lost something</span></label>
+          <label class="cursor-pointer"><input type="radio" name="type" value="found" class="peer sr-only"><span class="block text-center rounded-xl border-2 p-3 text-sm font-bold peer-checked:border-emerald-500 peer-checked:bg-emerald-50">I found something</span></label>
+        </div>
+        <input id="title" required maxlength="90" placeholder="Item name (e.g. blue water bottle)" class="w-full rounded-xl border p-3 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <select id="category" class="min-w-0 rounded-xl border p-3 text-sm"><option>ID / Documents</option><option>Electronics</option><option>Keys / Wallet</option><option>Books / Notes</option><option>Bag / Bottle / Other</option></select>
+          <select id="itemLocation" class="min-w-0 rounded-xl border p-3 text-sm"><option>Central Library</option><option>Institute of Science</option><option>Arts / Social Sciences</option><option>IIT (BHU) Area</option><option>Vishwanath Temple (VT)</option><option>Lanka Gate</option><option>Nariya Gate</option><option>Hyderabad Gate</option><option>Madhuban</option><option>Hostels</option><option>Other Campus Area</option></select>
+        </div>
+        <textarea id="description" required maxlength="700" rows="3" placeholder="Describe the item and where/when it was lost or found. Keep one unique identifying detail private for verification." class="w-full rounded-xl border p-3 text-sm"></textarea>
+        <div id="verificationWrap" class="hidden"><label class="text-xs font-bold text-slate-700">Private verification question (optional)</label><input id="verification" maxlength="180" placeholder="A detail only the owner should know" class="mt-1 w-full rounded-xl border p-3 text-sm"></div>
+        <div><label class="text-xs font-bold text-slate-700">Reference photo (optional, max 350 KB)</label><input id="photo" type="file" accept="image/*" class="mt-1 w-full text-xs"><img id="preview" class="hidden mt-2 max-h-40 rounded-xl"></div>
+        <p class="rounded-xl bg-blue-50 p-3 text-xs text-blue-900">Your email and phone number are not displayed publicly. Interested users can send a private request through the site.</p>
+        <button id="publishBtn" class="w-full rounded-xl bg-[#17294c] text-white p-3 font-bold">Publish report</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Claim modal -->
+  <div id="claimModal" class="modal fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5">
+      <div class="flex justify-between items-center"><h2 class="font-extrabold text-xl">Send a private request</h2><button onclick="closeModal('claimModal')" class="w-9 h-9 rounded-full bg-slate-100">✕</button></div>
+      <p id="claimIntro" class="text-sm text-slate-600 mt-2"></p>
+      <form onsubmit="sendClaim(event)" class="mt-4 space-y-3">
+        <input id="claimItemId" type="hidden">
+        <textarea id="claimMessage" required maxlength="500" rows="4" placeholder="Briefly explain why you think this is your item, or how you can help return it." class="w-full rounded-xl border p-3 text-sm"></textarea>
+        <button class="w-full rounded-xl bg-[#17294c] text-white p-3 font-bold">Send request</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="claimsModal" class="modal fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5">
+      <div class="flex justify-between items-center"><h2 class="font-extrabold text-xl">Requests received</h2><button onclick="closeModal('claimsModal')" class="w-9 h-9 rounded-full bg-slate-100">✕</button></div>
+      <div id="claimsList" class="space-y-3 mt-4"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, deleteDoc, getDocs, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYe9z7teFmkFRQF2seKm5k_o5dUTo727E",
+      authDomain: "find-at-bhu-f12bb.firebaseapp.com",
+      projectId: "find-at-bhu-f12bb",
+      storageBucket: "find-at-bhu-f12bb.firebasestorage.app",
+      messagingSenderId: "321287885227",
+      appId: "1:321287885227:web:470f2da71dd0a1d75fc2ee",
+      measurementId: "G-HSY8JKZ44Q"
+    };
+    const ADMIN_EMAIL = "luw.drr@gmail.com";
+    const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    let user = null, isAdmin = false, items = [], tab = "all", category = "all", photoData = "";
+    let unsubscribeClaims = null;
+
+    const $ = id => document.getElementById(id);
+    const showNotice = message => { $("notice").textContent = message; $("notice").classList.remove("hidden"); };
+    window.login = async () => { try { await signInWithPopup(auth, provider); } catch(e) { alert("Sign-in failed: " + e.message); } };
+    window.logout = () => signOut(auth);
+    window.setTab = value => { tab=value; ["all","lost","found"].forEach(k=>{ $("tab-"+k).className = k===value ? "rounded-lg py-2 bg-white text-[#142344]" : "rounded-lg py-2 text-blue-100"; }); render(); };
+    window.setCategory = value => { category=value; document.querySelectorAll(".cat").forEach(b=>b.classList.toggle("pill-active",b.dataset.cat===value)); render(); };
+    window.openPost = () => { if(!user){alert("Please sign in with Google before creating a report.");login();return;} $("postModal").classList.remove("hidden");$("postModal").classList.add("flex"); };
+    window.closeModal = id => { $(id).classList.add("hidden");$(id).classList.remove("flex"); };
+    document.querySelectorAll('input[name="type"]').forEach(r=>r.addEventListener("change",()=>{$("verificationWrap").classList.toggle("hidden",document.querySelector('input[name="type"]:checked').value!=="found");}));
+    $("photo").addEventListener("change", async e=>{
+      photoData=""; const file=e.target.files?.[0]; if(!file)return;
+      if(file.size>350*1024){alert("Please choose an image smaller than 350 KB.");e.target.value="";return;}
+      const reader=new FileReader(); reader.onload=()=>{photoData=reader.result;$("preview").src=photoData;$("preview").classList.remove("hidden");}; reader.readAsDataURL(file);
+    });
+
+    onAuthStateChanged(auth, async current=>{
+      user=current; isAdmin=!!current && current.email?.toLowerCase()===ADMIN_EMAIL;
+      $("authArea").innerHTML=current
+        ? `<div class="flex items-center gap-2"><span class="hidden sm:inline text-xs text-blue-100">${escapeHtml(current.displayName||"Signed in")}</span><button onclick="logout()" class="rounded-full border border-white/30 px-3 py-2 text-xs font-bold">Sign out</button></div>`
+        : `<button onclick="login()" class="rounded-full bg-white text-[#142344] px-4 py-2 text-xs font-bold">Sign in</button>`;
+      if(unsubscribeClaims){unsubscribeClaims();unsubscribeClaims=null;}
+      if(current){ loadMyClaims(); } else { $("myClaimsSection").classList.add("hidden"); }
+      render();
+    });
+
+    const q = query(collection(db,"bhu_items"),orderBy("createdAt","desc"));
+    onSnapshot(q,snap=>{
+      items=snap.docs.map(d=>({id:d.id,...d.data()}));
+      $("count-open").textContent=items.filter(x=>x.status!=="returned").length;
+      $("count-lost").textContent=items.filter(x=>x.type==="lost"&&x.status!=="returned").length;
+      $("count-found").textContent=items.filter(x=>x.type==="found"&&x.status!=="returned").length;
+      render();
+    },err=>showNotice("Could not load reports: "+err.message));
+
+    window.render = () => {
+      const term=$("search").value.trim().toLowerCase(), loc=$("location").value;
+      const filtered=items.filter(x=>(tab==="all"||x.type===tab)&&(category==="all"||x.category===category)&&(loc==="all"||x.location===loc)&&(!term||`${x.title||""} ${x.description||""} ${x.location||""}`.toLowerCase().includes(term)));
+      $("resultCount").textContent=filtered.length+" shown";
+      if(!filtered.length){$("items").innerHTML='<div class="col-span-full rounded-2xl bg-white p-10 text-center shadow-soft"><div class="text-3xl">⌕</div><p class="font-bold mt-2">No matching reports</p><p class="text-xs text-slate-500 mt-1">Try another search or category.</p></div>';return;}
+      $("items").innerHTML=filtered.map(x=>{
+        const lost=x.type==="lost", returned=x.status==="returned", own=user&&user.uid===x.userId;
+        const date=x.createdAt?.toDate?x.createdAt.toDate().toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"Recently";
+        return `<article class="bg-white rounded-2xl border border-slate-100 shadow-soft overflow-hidden flex flex-col">
+          ${x.image?`<img src="${x.image}" alt="Reference for ${escapeHtml(x.title)}" class="w-full h-44 object-cover bg-slate-100">`:""}
+          <div class="p-4 flex-1">
+            <div class="flex justify-between items-center gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wider rounded-full px-2.5 py-1 ${returned?"bg-slate-100 text-slate-600":lost?"bg-rose-50 text-rose-700":"bg-emerald-50 text-emerald-700"}">${returned?"Returned":lost?"Lost":"Found"}</span><span class="text-[11px] text-slate-400">${date}</span></div>
+            <h3 class="font-extrabold text-lg mt-3">${escapeHtml(x.title)}</h3>
+            <p class="text-xs text-blue-800 font-bold mt-1">⌖ ${escapeHtml(x.location)} · ${escapeHtml(x.category)}</p>
+            <p class="text-sm text-slate-600 mt-3 leading-relaxed safe-wrap">${escapeHtml(x.description)}</p>
+            <p class="text-[11px] text-slate-400 mt-3">Posted by ${escapeHtml(x.userName||"BHU community member")}</p>
+          </div>
+          <div class="border-t border-slate-100 p-3 flex flex-wrap gap-2">
+            ${!returned&&!own?`<button onclick="openClaim('${x.id}')" class="flex-1 rounded-xl bg-[#17294c] text-white py-2.5 text-xs font-bold">${lost?"I can help":"I think this is mine"}</button>`:""}
+            ${own&&!returned?`<button onclick="viewClaims('${x.id}')" class="flex-1 rounded-xl bg-blue-50 text-blue-900 py-2.5 text-xs font-bold">View requests</button><button onclick="markReturned('${x.id}')" class="rounded-xl bg-emerald-50 text-emerald-800 px-3 py-2.5 text-xs font-bold">Resolved</button>`:""}
+            ${(own||isAdmin)&&!returned?`<button onclick="removeReport('${x.id}')" class="rounded-xl bg-rose-50 text-rose-700 px-3 py-2.5 text-xs font-bold">${isAdmin&&!own?"Moderate":"Remove"}</button>`:""}
+            ${returned?'<span class="text-xs text-slate-500 py-2">This report has been resolved.</span>':""}
+          </div></article>`;
+      }).join("");
+    };
+
+    window.submitReport=async e=>{
+      e.preventDefault(); if(!user){alert("Sign in first.");return;}
+      const btn=$("publishBtn");btn.disabled=true;btn.textContent="Publishing…";
+      try{
+        const type=document.querySelector('input[name="type"]:checked').value;
+        await addDoc(collection(db,"bhu_items"),{
+          type,title:$("title").value.trim(),category:$("category").value,location:$("itemLocation").value,
+          description:$("description").value.trim(),verifyQuestion:type==="found"?$("verification").value.trim():"",
+          image:photoData,status:"open",userId:user.uid,userName:user.displayName||"BHU member",
+          createdAt:serverTimestamp()
+        });
+        $("postForm").reset();$("preview").classList.add("hidden");photoData="";closeModal("postModal");
+      }catch(err){alert("Report could not be published: "+err.message);}
+      finally{btn.disabled=false;btn.textContent="Publish report";}
+    };
+    window.openClaim=id=>{
+      if(!user){alert("Sign in to send a private request.");login();return;}
+      $("claimItemId").value=id;const item=items.find(x=>x.id===id);
+      $("claimIntro").textContent=item?.type==="lost"?"Offer help to the person who reported this lost item.":"Send the poster a message explaining how you can verify ownership.";
+      $("claimModal").classList.remove("hidden");$("claimModal").classList.add("flex");
+    };
+    window.sendClaim=async e=>{
+      e.preventDefault();const id=$("claimItemId").value,item=items.find(x=>x.id===id);if(!user||!item)return;
+      try{
+        await addDoc(collection(db,"bhu_items",id,"claims"),{claimantUid:user.uid,claimantName:user.displayName||"BHU member",message:$("claimMessage").value.trim(),createdAt:serverTimestamp(),status:"pending"});
+        $("claimMessage").value="";closeModal("claimModal");alert("Your private request has been sent.");
+      }catch(err){alert("Could not send request: "+err.message);}
+    };
+    window.viewClaims=async id=>{
+      const item=items.find(x=>x.id===id);if(!item||!user||item.userId!==user.uid)return;
+      try{
+        const snap=await getDocs(query(collection(db,"bhu_items",id,"claims"),orderBy("createdAt","desc")));
+        $("claimsList").innerHTML=snap.empty?'<p class="text-sm text-slate-500">No requests yet.</p>':snap.docs.map(d=>{const c=d.data();return `<div class="rounded-xl border p-3"><div class="font-bold text-sm">${escapeHtml(c.claimantName||"Community member")}</div><p class="text-sm text-slate-600 mt-2">${escapeHtml(c.message)}</p><p class="text-[11px] text-slate-400 mt-2">Status: ${escapeHtml(c.status||"pending")}</p></div>`;}).join("");
+        $("claimsModal").classList.remove("hidden");$("claimsModal").classList.add("flex");
+      }catch(err){alert("Could not load requests: "+err.message);}
+    };
+    window.markReturned=async id=>{if(!user)return;try{await updateDoc(doc(db,"bhu_items",id),{status:"returned"});}catch(e){alert(e.message);}};
+    window.removeReport=async id=>{
+      const item=items.find(x=>x.id===id);if(!item||!(isAdmin||(user&&item.userId===user.uid)))return;
+      if(!confirm("Remove this report? This cannot be undone."))return;
+      try{await deleteDoc(doc(db,"bhu_items",id));}catch(e){alert("Removal failed: "+e.message);}
+    };
+    async function loadMyClaims(){
+      // Claim requests are loaded on demand by each report owner, avoiding a broad query of private messages.
+      $("myClaimsSection").classList.add("hidden");
+    }
+    function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+  </script>
+</body>
+</html>
